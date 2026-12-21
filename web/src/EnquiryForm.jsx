@@ -7,11 +7,14 @@ export default function EnquiryForm() {
   const [form, setForm] = useState(empty);
   const [submissionId, setSubmissionId] = useState(() => crypto.randomUUID());
   const [status, setStatus] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const update = (field) => (e) => setForm({ ...form, [field]: e.target.value });
 
   async function submit(e) {
     e.preventDefault();
+    if (submitting) return;
+    setSubmitting(true);
     setStatus('Sending...');
     try {
       await api('/leads', { method: 'POST', body: { ...form, submission_id: submissionId } });
@@ -20,6 +23,8 @@ export default function EnquiryForm() {
       setSubmissionId(crypto.randomUUID());
     } catch (err) {
       setStatus(err.message);
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -28,15 +33,15 @@ export default function EnquiryForm() {
       <h1>Contact us</h1>
       <p className="muted">This is the form embedded on client websites.</p>
       <form className="enquiry" onSubmit={submit}>
-        <input placeholder="Name" value={form.name} onChange={update('name')} />
-        <input placeholder="Email" value={form.email} onChange={update('email')} />
-        <input placeholder="Phone (optional)" value={form.phone} onChange={update('phone')} />
-        <select value={form.team} onChange={update('team')}>
+        <input placeholder="Name" value={form.name} onChange={update('name')} disabled={submitting} />
+        <input placeholder="Email" value={form.email} onChange={update('email')} disabled={submitting} />
+        <input placeholder="Phone (optional)" value={form.phone} onChange={update('phone')} disabled={submitting} />
+        <select value={form.team} onChange={update('team')} disabled={submitting}>
           <option value="sales">New project</option>
           <option value="accounts">Billing question</option>
         </select>
-        <textarea placeholder="How can we help?" value={form.message} onChange={update('message')} />
-        <button type="submit">Send</button>
+        <textarea placeholder="How can we help?" value={form.message} onChange={update('message')} disabled={submitting} />
+        <button type="submit" disabled={submitting}>{submitting ? 'Sending...' : 'Send'}</button>
       </form>
       {status && <p>{status}</p>}
     </section>
