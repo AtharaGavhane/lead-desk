@@ -1,4 +1,4 @@
 # AI Chat Transcript
 
 Unedited AI conversation share link:
-PASTE_YOUR_SHARE_LINK_HERE
+https://share.google/aimode/7uB3uRo9Cj2owIqUe
